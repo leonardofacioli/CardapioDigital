@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "nome": "Burger da Casa",
+    "categoria": "Hambúrguer",
+    "descricao": "Pão macio, hambúrguer bovino, queijo, alface, tomate e molho da casa. Acompanha uma porção pequena de batatas.",
+    "precoCentavos": 2590,
+    "ilustracao": "burger",
+    "alergenicos": "Contém trigo, leite e ovos.",
+    "tempoPreparoMin": 18
+  },
+  {
+    "id": 2,
+    "nome": "Pizza Margherita",
+    "categoria": "Pizza individual",
+    "descricao": "Massa artesanal com molho de tomate, muçarela e folhas de manjericão. Uma pizza individual preparada na hora.",
+    "precoCentavos": 3290,
+    "ilustracao": "pizza",
+    "alergenicos": "Contém trigo e leite.",
+    "tempoPreparoMin": 25
+  },
+  {
+    "id": 3,
+    "nome": "Salada da Horta",
+    "categoria": "Salada",
+    "descricao": "Mix de folhas, tomate, cenoura e pepino, acompanhado de molho de limão servido separadamente.",
+    "precoCentavos": 1990,
+    "ilustracao": "salada",
+    "alergenicos": null
+  }
+]

@@ -1,119 +1,65 @@
-# Sabor da Casa — Cardápio Digital
+# Sabor da Casa · Cardápio Digital
 
-Aplicativo acadêmico da disciplina Mobile 1. Permite consultar três pratos, abrir os detalhes e simular o valor total conforme a quantidade escolhida. Utiliza Kotlin, Android Views e layouts XML.
+Aplicativo da final de Mobile I. O cliente consulta três pratos, confere ingredientes, alergênicos e tempo de preparo, escolhe quantidades e vê o total do pedido. É uma simulação local: não há envio à cozinha, cobrança, conta ou servidor. As três telas são feitas em Kotlin com Jetpack Compose.
 
-O nome exibido no celular é **Sabor da Casa**. A pasta do projeto é **CardapioDigital** e o pacote é `com.example.cardapiodigital`.
+## Como executar no Android Studio (Windows, macOS ou Linux)
 
-## Como executar localmente
+1. Clone este repositório ou extraia o ZIP do projeto. No Android Studio, escolha **Open** e selecione a pasta que contém **settings.gradle.kts**, **gradlew** e **app**. Não abra apenas a pasta app.
+2. Use uma edição do Android Studio compatível com **Android Gradle Plugin 8.13.2**, por exemplo **Otter 2025.2.1** ou **Panda 2025.3.1**. No SDK Manager, instale **Android SDK Platform 36** (Android 16), **Android SDK Build-Tools 35.0.0** e **Android SDK Platform-Tools**. Se precisar selecionar uma versão específica das ferramentas, marque *Show Package Details*.
+3. Em **Settings → Build, Execution, Deployment → Build Tools → Gradle**, aponte **Gradle JDK** para seu **JDK 21** (por exemplo, Temurin 21). Para o terminal, use esse mesmo JDK em JAVA_HOME. O projeto gera bytecode compatível com Java 17; com o JDK 21 não é necessário instalar outro Java. Use o Gradle Wrapper incluído (8.13).
+4. Deixe o Gradle sincronizar. Na primeira compilação é necessária internet para baixar as dependências de Google Maven, Maven Central e Gradle. Depois de instalado, o aplicativo funciona offline.
+5. Selecione um emulador no Device Manager ou um celular com depuração USB habilitada. O dispositivo precisa de **Android 7.0 / API 24 ou superior**. Selecione a configuração **app**, variante **debug**, e clique em **Run ▶**. A primeira tela mostra o cardápio.
+6. Não crie .env nem secrets.properties. Nenhuma credencial é necessária. O caminho local do SDK é configurado pelo Android Studio; não precisa alterar código.
 
-1. Clone este repositório ou baixe e extraia o ZIP.
-2. No Android Studio, use **Open** e selecione a pasta que contém `settings.gradle.kts`, `gradlew` e `app`. Não abra somente a pasta `app`.
-3. Use Android Studio com suporte ao Android Gradle Plugin 8.9.2, como Meerkat 2024.3.1 ou uma versão posterior compatível.
-4. No SDK Manager, instale **Android SDK Platform 35**, **Android SDK Build-Tools 35.0.0** e **Android SDK Platform-Tools**. Para emulador, instale também Android Emulator e uma imagem de sistema.
-5. Configure o **Gradle JDK como JDK 17** em Settings → Build, Execution, Deployment → Build Tools → Gradle. Se necessário, use Download JDK e selecione versão 17.
-6. Aguarde a sincronização do Gradle. É necessário acesso à internet para baixar o Gradle e as dependências na primeira configuração.
-7. Selecione o módulo `app` e um emulador ou celular com **Android 7.0/API 24 ou superior**.
-8. Clique em **Run**. O aplicativo inicia no cardápio.
+### Compilar e testar no terminal
 
-As versões de compilação estão declaradas no projeto. Não é necessário alterar o código, configurar API, criar banco de dados ou fornecer `.env`. Depois de instalado, o aplicativo funciona offline.
-
-O Android Studio normalmente cria `local.properties` com a localização do SDK de cada máquina. Esse arquivo não deve ser versionado.
-
-### Compilação pelo terminal
-
-Com JDK 17 e SDK configurados, na raiz do projeto:
-
-Windows PowerShell:
+Execute na mesma pasta de settings.gradle.kts. Se não abrir o projeto no Android Studio antes, configure ANDROID_HOME para o diretório do Android SDK. Comandos para **PowerShell**:
 
 ```powershell
-.\gradlew.bat assembleDebug
+.\gradlew.bat --version
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
+.\gradlew.bat :app:installDebug
 ```
 
-Linux/macOS:
+No **macOS/Linux ou Git Bash**:
 
-```bash
-chmod +x gradlew
-./gradlew assembleDebug
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+./gradlew :app:installDebug
 ```
 
-O APK é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+Somente installDebug requer dispositivo ou emulador conectado. Abra **Sabor da Casa** no dispositivo após instalar. Se um ZIP perder a permissão de execução no Linux/macOS, rode `chmod +x gradlew`. APK: `app/build/outputs/apk/debug/app-debug.apk`. Relatório de testes: `app/build/reports/tests/testDebugUnitTest/index.html`. A suíte de interface usa Robolectric; seu primeiro uso baixa a imagem de testes da JVM e não exige AVD.
 
-## Funcionalidades
+## Roteiro de demonstração
 
-- Cardápio com Burger da Casa, Pizza Margherita e Salada da Horta.
-- Detalhes específicos do prato selecionado, incluindo ilustração, categoria, preço, descrição e informação opcional sobre alergênicos.
-- Quantidade entre 1 e 20, com atualização do total e bloqueio dos botões nos limites.
-- Preservação da quantidade ao recriar a tela, por exemplo após rotação.
-- Retorno ao cardápio pelo botão da tela ou pela navegação do Android.
+1. **Lista → detalhes:** no cardápio, toque na **Pizza Margherita**. A mesma tela de detalhes atende a qualquer prato; a rota transporta só o ID.
+2. **Detalhes → pedido:** toque em **Adicionar ao pedido** e **Ver meu pedido**. Aumente para duas pizzas: 2 × R$ 32,90 = **R$ 65,80**. Escolha **Continuar escolhendo**, abra a **Salada da Horta** e veja os dois campos não informados. Adicione uma salada: o total passa a **R$ 85,70**. Remova tudo para ver o pedido vazio.
+3. **Estado:** adicione um item e gire o aparelho; a rota e as quantidades são preservadas. O pedido existe para esta sessão, não é um histórico permanente.
+4. **Operação assíncrona:** no cardápio da variante debug, abra **Demonstração**. **Cardápio da casa** mostra o progresso e depois os pratos; **Cardápio vazio** lê uma lista JSON vazia; **Falha de leitura** lê um JSON com estrutura incompatível. **Tentar novamente** e **Abrir cardápio da casa** voltam a ler o arquivo normal. A espera de 900 ms só é ativada pelo menu para tornar o progresso visível; o carregamento normal não tem atraso artificial. Os arquivos de demonstração e o acesso pelo menu não entram na experiência de release.
 
-A simulação não envia pedidos. Ao sair dos detalhes e abrir um prato novamente, a quantidade começa em 1. Não há carrinho, pagamento ou persistência em banco.
+## Onde encontrar cada critério
 
-## Organização e decisões técnicas
-
-| Arquivo | Responsabilidade |
+| Critério | Implementação |
 |---|---|
-| `MainActivity.kt` | Preenche o cardápio e abre os detalhes por Intent explícita. |
-| `DetalhesActivity.kt` | Recebe o identificador, encontra o prato e atualiza quantidade e total. |
-| `Prato.kt` | Modelo imutável do prato e função de formatação monetária. |
-| `ItemPedido.kt` | Modelo imutável da simulação e cálculo do total. |
-| `CardapioMock.kt` | Fonte de dados locais simulados e busca por identificador. |
-| `activity_main.xml` | Layout da tela do cardápio. |
-| `activity_detalhes.xml` | Layout da tela de detalhes. |
-| `AndroidManifest.xml` | Registra as duas Activities e define a tela inicial. |
+| 3 telas Compose (1,0) | TelaCardapio, TelaDetalhes e TelaPedido; MainActivity usa setContent. Sem res/layout. |
+| Lista sob demanda (0,5) | LazyColumn e items com chave prato.id em TelaCardapio. O pedido também utiliza LazyColumn. |
+| Estado e ações (1,0) | CardapioViewModel expõe StateFlow; a UI coleta com collectAsStateWithLifecycle. Adicionar, diminuir e remover passam pelo ViewModel. |
+| Coroutines (1,0) | viewModelScope.launch inicia a operação; o repositório abre, lê e decodifica o arquivo em Dispatchers.IO. |
+| Feedback (1,0) | Catalogo.Carregando, Erro, Vazio e Disponivel. ComCatalogo exibe o estado e oferece recuperação quando aplicável. Pedido vazio é um estado separado. |
+| Navigation 3, uma Activity (1,0) | CardapioApp usa NavKey, rememberNavBackStack, entryProvider e NavDisplay; o manifesto registra apenas MainActivity. |
+| Opcionais (0,5) | A salada tem alergenicos: null e omite tempoPreparoMin. O modelo aceita String? e Int?; a UI informa a ausência de cada um. |
+| kotlinx.serialization (1,0) | Prato é @Serializable; lerCardapio chama Json.decodeFromString<List<Prato>> sobre o conteúdo real de assets. As rotas também são serializáveis. |
+| Credenciais e logs (obrigatório) | O aplicativo não usa credenciais, serviços externos, permissão de internet nem chamadas de log de dados. Arquivos locais, chaves de assinatura e segredos estão no .gitignore. |
 
-A arquitetura é pequena: Activities controlam a interface, modelos representam os dados e um objeto fornece os mocks. As Views são conectadas com `findViewById`. A navegação envia apenas o ID do prato; a segunda tela consulta os mesmos mocks.
+## Bibliotecas e ferramentas
 
-Os três blocos do cardápio estão diretamente no XML. `ScrollView` permite rolagem; `LinearLayout` organiza os elementos; `FrameLayout` contém a ilustração do detalhe. A opção evita introduzir Adapter e componentes de layout reutilizáveis nesta parcial. Para um cardápio maior, um RecyclerView seria uma evolução adequada.
+- **Compose Foundation, UI e Material 3:** lista, textos, imagens, botões, tema e composição das telas. A Compose BOM alinha as versões dos componentes.
+- **Activity Compose / KTX:** hospeda a interface na única ComponentActivity e obtém o ViewModel da Activity.
+- **Lifecycle:** ciclo de vida do ViewModel, observação do estado com Compose e recuperação das quantidades com SavedStateHandle.
+- **Navigation 3 (runtime e UI):** pilha de rotas e exibição do destino atual.
+- **Kotlin coroutines e kotlinx.serialization JSON:** leitura assíncrona e transformação do JSON em modelos Kotlin.
+- **Somente nos testes:** JUnit, coroutines-test, Compose UI Test e Robolectric exercitam regras, carregamento e cliques nas telas.
 
-As propriedades dos modelos são `val`. Para mudar a quantidade, a Activity substitui a referência por um novo objeto criado com `copy()`. Os preços são armazenados como inteiros em centavos; a formatação usa reais e o padrão brasileiro.
+Para entender o fluxo de código e preparar a apresentação, consulte [o guia de estudo](docs/GUIA_DA_PROVA.md). Para levar a final ao mesmo repositório da parcial sem misturar as duas versões, veja [o passo a passo de entrega](docs/ENTREGA.md).
 
-`alergenicos: String?` pode ser nulo. Nesse caso, é apresentada uma mensagem de informação indisponível. Um ID inexistente ou ausente gera uma mensagem e fecha a tela de detalhes, sem acessar um objeto nulo.
-
-## Bibliotecas utilizadas
-
-| Dependência direta | Versão | Finalidade |
-|---|---|---|
-| AndroidX Core KTX | 1.15.0 | Utilitários AndroidX e tratamento dos espaços das barras do sistema. |
-| AndroidX AppCompat | 1.7.0 | Base AppCompatActivity e tema compatível para Views. |
-| AndroidX Activity KTX | 1.10.1 | Suporte às Activities e configuração das barras com enableEdgeToEdge. |
-
-Ferramentas de compilação: **AGP 8.9.2**, **Gradle 8.11.1**, **Kotlin 2.1.10** e **JDK 17**. `compileSdk` e `targetSdk` são 35; `minSdk` é 24. O Gradle Wrapper acompanha o projeto.
-
-As ilustrações são recursos vetoriais XML locais. Não existe biblioteca de imagens, chamada de rede, Jetpack Compose, ViewBinding ou Fragment implementado no aplicativo.
-
-## Requisitos da parcial
-
-| Requisito | Implementação |
-|---|---|
-| Duas telas em Views/XML | `activity_main.xml` e `activity_detalhes.xml`. |
-| Intent explícita com dados | `Intent(this, DetalhesActivity::class.java)` com extra `prato_id`. |
-| Conexão entre Kotlin e Views | `findViewById` nas duas Activities. |
-| Interação | Abrir detalhes; aumentar/diminuir quantidade e atualizar total. |
-| Modelos imutáveis | `Prato` e `ItemPedido`, com propriedades `val`. |
-| Tratamento de opcionais | Alergênicos nulos e prato não encontrado. |
-| Mocks | Lista local em `CardapioMock`. |
-
-## Testes e verificação
-
-Para verificar o funcionamento do aplicativo, podem ser realizados os seguintes testes:
-
-- Compilar o projeto utilizando o comando `assembleDebug`.
-- Executar o aplicativo em um emulador ou dispositivo Android.
-- Abrir os três pratos e conferir suas informações.
-- Aumentar e diminuir a quantidade e verificar a atualização do valor total.
-- Conferir os limites de quantidade entre 1 e 20.
-- Verificar o funcionamento do botão de voltar.
-- Girar a tela do dispositivo e verificar a preservação da quantidade selecionada.
-- Conferir a apresentação das informações de alergênicos.
-
-O aplicativo utiliza dados locais e não necessita de conexão com a internet para seu funcionamento.
-
-## Referências
-
-- [Layouts Android Views](https://developer.android.com/develop/ui/views/layout/declaring-layout)
-- [Intents e filtros](https://developer.android.com/guide/components/intents-filters)
-- [Data classes em Kotlin](https://kotlinlang.org/docs/data-classes.html)
-- [Segurança contra nulos em Kotlin](https://kotlinlang.org/docs/null-safety.html)
-- [Compatibilidade do AGP 8.9](https://developer.android.com/build/releases/agp-8-9-0-release-notes)
-
-O fluxo de lista e detalhes foi inspirado na referência didática AC322A_MediaTracker enviada para estudo. O tema, os dados, as telas e a lógica da simulação foram preparados para este cardápio.
+Referências: [Navigation 3 no Android](https://developer.android.com/guide/navigation/navigation-3), [listas em Compose](https://developer.android.com/develop/ui/compose/lists) e [serialização em Kotlin](https://kotlinlang.org/docs/serialization.html).
