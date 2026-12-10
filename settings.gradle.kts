@@ -14,5 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "CardapioDigital"
 include(":app")
-include(":app")
- 
